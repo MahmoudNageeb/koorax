@@ -1,0 +1,552 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>KORAX — الصفحة الرئيسية</title>
+
+<!-- Cairo font (Arabic friendly) -->
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+
+<style>
+  :root{
+    --bg-1:#030512;
+    --bg-2:#061022;
+    --neon-green:#00ff66;
+    --neon-cyan:#00f5ff;
+    --neon-mag:#c64bff;
+    --glass: rgba(255,255,255,0.03);
+    --muted:#9fb0c8;
+    --radius:14px;
+    --maxw:1200px;
+  }
+  body{margin:0;font-family:"Cairo",sans-serif;color:#eaf6ff;background:linear-gradient(180deg,var(--bg-1),var(--bg-2));-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  /* splash */
+  #splash{position:fixed;inset:0;background:radial-gradient(circle at 30% 30%, rgba(0,255,102,0.06), transparent), radial-gradient(circle at 80% 80%, rgba(198,75,255,0.05), transparent);display:grid;place-items:center;z-index:9999}
+  #splash .inner{display:flex;flex-direction:column;align-items:center;gap:14px}
+  .splash-logo{font-size:46px;font-weight:900;background:linear-gradient(90deg,var(--neon-green),var(--neon-mag));-webkit-background-clip:text;color:transparent;letter-spacing:6px;text-shadow:0 8px 40px rgba(0,255,102,0.06)}
+  .splash-sub{color:var(--muted)}
+  /* topbar */
+  .topbar{position:fixed;left:0;right:0;top:0;height:64px;display:flex;align-items:center;z-index:50;background:linear-gradient(180deg, rgba(2,6,23,0.22), rgba(2,6,23,0.06));backdrop-filter:blur(8px);border-bottom:1px solid rgba(255,255,255,0.03)}
+  .wrap{max-width:var(--maxw);margin:0 auto;display:flex;align-items:center;justify-content:space-between;width:100%;padding:8px 18px}
+  .brand{display:flex;align-items:center;gap:12px}
+  .logo-pill{width:48px;height:48px;border-radius:10px;background:linear-gradient(135deg,var(--neon-green),var(--neon-mag));display:grid;place-items:center;color:#021023;font-weight:900}
+  .brand-title{font-weight:900;font-size:18px}
+  .controls{display:flex;gap:8px;align-items:center}
+  .btn{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border-radius:10px;border:1px solid rgba(255,255,255,0.03);background:transparent;color:inherit;cursor:pointer;font-weight:700}
+  .btn.primary{background:linear-gradient(90deg,var(--neon-cyan),var(--neon-mag));color:#021023;border:none}
+  .search-box{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,0.02);padding:8px 12px;border-radius:12px;border:1px solid rgba(255,255,255,0.02);min-width:240px}
+  .search-box input{background:transparent;border:0;padding:6px 8px;color:inherit;outline:none;width:220px}
+  .icon-btn{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;cursor:pointer;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.02)}
+  /* drawer */
+  .drawer{position:fixed;top:72px;left:14px;display:none;flex-direction:column;gap:8px;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));padding:10px;border-radius:12px;border:1px solid rgba(255,255,255,0.04);backdrop-filter:blur(8px);z-index:55}
+  .drawer.show{display:flex}
+  .nav-link{display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:10px;color:var(--muted);text-decoration:none}
+  .nav-link:hover{background:var(--glass);color:#eaf6ff}
+  /* hero: stadium + neon mesh canvas */
+  .hero{position:relative;margin-top:72px;min-height:74vh;display:flex;align-items:center;justify-content:center;overflow:hidden}
+  .stadium-bg{position:absolute;inset:0;background-image:linear-gradient(180deg, rgba(0,0,0,0.4), rgba(0,0,0,0.6)), url('https://images.unsplash.com/photo-1549576490-b0b4831ef60a?q=80&w=1600&auto=format&fit=crop&ixlib=rb-4.0.3&s=7e5f8331f0e5a6c1c7e5c7f2f07c1fd3');background-size:cover;background-position:center;filter:brightness(.38) contrast(.95);transform:scale(1.02)}
+  canvas.mesh{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}
+  .hero-inner{position:relative;z-index:6;text-align:center;padding:18px;color:#eaf6ff}
+  .korax-logo{font-size:68px;font-weight:900;letter-spacing:6px;background:linear-gradient(90deg,var(--neon-green),var(--neon-cyan),var(--neon-mag));-webkit-background-clip:text;color:transparent;text-shadow:0 8px 40px rgba(0,255,102,0.06);animation:logoPop .9s cubic-bezier(.2,.9,.3,1) both}
+  @keyframes logoPop{0%{transform:translateY(-14px) scale(.95);opacity:0}100%{transform:none;opacity:1}}
+  .hero-sub{color:var(--muted);margin-top:8px;font-size:18px;max-width:820px;margin-inline:auto}
+  .hero-cta{margin-top:18px;display:flex;gap:12px;justify-content:center}
+  /* main sections */
+  .container{max-width:var(--maxw);margin:28px auto;padding:18px;position:relative;z-index:5}
+  section{margin-top:18px;padding:18px;border-radius:14px;background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.01));border:1px solid rgba(255,255,255,0.03)}
+  section h2{font-weight:900;font-size:20px;margin:6px 0;color:transparent;background:linear-gradient(90deg,var(--neon-green),var(--neon-mag));-webkit-background-clip:text}
+  /* grid: 2 per row desktop, 1 mobile */
+  .cards{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+  
+  /* الكروت المحسنة */
+  .card{
+    display:flex;
+    gap:16px;
+    align-items:center;
+    padding:16px;
+    border-radius:16px;
+    background:linear-gradient(135deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));
+    border:1px solid rgba(255,255,255,0.08);
+    transition:all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    position:relative;
+    overflow:hidden;
+    cursor:pointer;
+  }
+  
+  .card::before {
+    content:'';
+    position:absolute;
+    top:0;
+    left:0;
+    right:0;
+    height:1px;
+    background:linear-gradient(90deg, transparent, var(--neon-green), transparent);
+    opacity:0;
+    transition:opacity 0.3s ease;
+  }
+  
+  .card::after {
+    content:'';
+    position:absolute;
+    top:-2px;
+    left:-2px;
+    right:-2px;
+    bottom:-2px;
+    background:linear-gradient(45deg, var(--neon-green), var(--neon-mag), var(--neon-cyan), var(--neon-green));
+    z-index:-1;
+    border-radius:18px;
+    opacity:0;
+    transition:opacity 0.3s ease;
+  }
+  
+  .card:hover{
+    transform:translateY(-8px) scale(1.02);
+    box-shadow:0 20px 40px rgba(0,0,0,0.4),
+               0 0 0 1px rgba(0,245,255,0.1),
+               0 0 20px rgba(0,245,255,0.1);
+  }
+  
+  .card:hover::before {
+    opacity:1;
+  }
+  
+  .card:hover::after {
+    opacity:0.3;
+  }
+  
+  .thumb{
+    width:80px;
+    height:80px;
+    object-fit:cover;
+    border-radius:50%;
+    border:2px solid transparent;
+    background:linear-gradient(135deg, var(--neon-green), var(--neon-mag)) border-box;
+    padding:2px;
+    transition:all 0.4s ease;
+    position:relative;
+    z-index:2;
+  }
+  
+  .card:hover .thumb {
+    transform:scale(1.1) rotate(5deg);
+    box-shadow:0 0 20px rgba(0,255,102,0.3);
+  }
+  
+  .meta{
+    flex:1;
+    position:relative;
+    z-index:2;
+  }
+  
+  .meta h3{
+    margin:0 0 8px 0;
+    font-weight:900;
+    font-size:16px;
+    background:linear-gradient(90deg, #fff, var(--neon-cyan));
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+    transition:all 0.3s ease;
+  }
+  
+  .card:hover .meta h3 {
+    background:linear-gradient(90deg, var(--neon-green), var(--neon-cyan));
+    -webkit-background-clip:text;
+    background-clip:text;
+  }
+  
+  .meta p{
+    margin:0;
+    color:var(--muted);
+    font-size:13px;
+    line-height:1.4;
+    transition:color 0.3s ease;
+  }
+  
+  .card:hover .meta p {
+    color:#eaf6ff;
+  }
+  
+  .meta .date{
+    font-size:12px;
+    color:var(--neon-cyan);
+    font-weight:800;
+    margin-top:6px;
+    display:inline-block;
+    padding:2px 8px;
+    background:rgba(0,245,255,0.1);
+    border-radius:6px;
+    transition:all 0.3s ease;
+  }
+  
+  .card:hover .meta .date {
+    background:rgba(0,245,255,0.2);
+    transform:translateX(4px);
+  }
+  
+  .row-actions{
+    display:flex;
+    gap:6px;
+    align-items:center;
+    opacity:0;
+    transform:translateX(10px);
+    transition:all 0.3s ease;
+  }
+  
+  .card:hover .row-actions {
+    opacity:1;
+    transform:translateX(0);
+  }
+  
+  .small-btn{
+    padding:6px 10px;
+    border-radius:8px;
+    border:1px solid rgba(255,255,255,0.1);
+    background:linear-gradient(135deg, rgba(0,245,255,0.1), rgba(198,75,255,0.1));
+    cursor:pointer;
+    color:var(--muted);
+    font-size:12px;
+    font-weight:600;
+    transition:all 0.3s ease;
+    backdrop-filter:blur(10px);
+  }
+  
+  .small-btn:hover{
+    background:linear-gradient(135deg, rgba(0,245,255,0.2), rgba(198,75,255,0.2));
+    color:#fff;
+    transform:translateY(-2px);
+    box-shadow:0 4px 12px rgba(0,0,0,0.3);
+  }
+  
+  .view-all{display:inline-block;margin-top:12px;padding:10px 20px;border-radius:999px;background:linear-gradient(90deg,var(--neon-cyan),var(--neon-mag));color:#021023;font-weight:800;border:none;cursor:pointer}
+  footer{padding:28px;text-align:center;color:var(--muted);margin-top:28px}
+  /* Ad placeholder */
+  .ad-slot{margin:16px 0;border-radius:12px;padding:12px;background:linear-gradient(90deg, rgba(255,255,255,0.01), rgba(255,255,255,0.02));border:1px dashed rgba(255,255,255,0.05);text-align:center;color:var(--muted)}
+  /* responsive */
+  @media(max-width:900px){.cards{grid-template-columns:repeat(1,1fr)}.korax-logo{font-size:44px}.search-box{display:none}.drawer{left:8px}}
+  /* light theme */
+  body.light{color:#071023;background:linear-gradient(180deg,#f7fbff,#eef6ff)}
+  body.light .card{background:linear-gradient(180deg, rgba(2,6,23,0.02), rgba(2,6,23,0.01))}
+</style>
+</head>
+<body>
+
+  <!-- SPLASH (3s) -->
+  <div id="splash" aria-hidden="false">
+    <div class="inner">
+      <div class="splash-logo">KORAX</div>
+      <div class="splash-sub">KORAX — عالم رياضي نيون</div>
+    </div>
+  </div>
+
+  <!-- TOPBAR -->
+  <div class="topbar" role="banner">
+    <div class="wrap">
+      <div class="brand">
+        <div class="logo-pill">K</div>
+        <div>
+          <div class="brand-title">KORAX</div>
+          <div style="font-size:12px;color:var(--muted)">منصة الرياضة العصريّة</div>
+        </div>
+      </div>
+
+      <div style="display:flex;align-items:center;gap:12px">
+        <div class="search-box" role="search" aria-label="بحث">
+          <input id="searchInput" placeholder="ابحث (فريق، مباراة، بطولة...)" aria-label="بحث">
+          <div class="icon-btn" id="searchBtn" title="ابحث"><i class="fa-solid fa-magnifying-glass"></i></div>
+        </div>
+
+        <button class="btn" id="menuToggle" aria-expanded="false" aria-controls="drawer"><i class="fa-solid fa-bars"></i>&nbsp;القائمة</button>
+        <button class="btn" id="themeToggle" title="تبديل الثيم"><i class="fa-solid fa-circle-half-stroke"></i></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- drawer quick nav -->
+  <nav id="drawer" class="drawer" aria-hidden="true">
+    <a class="nav-link" href="#home"><i class="fa-solid fa-house"></i> الرئيسية</a>
+    <a class="nav-link" href="#champions"><i class="fa-solid fa-trophy"></i> البطولات</a>
+    <a class="nav-link" href="#today"><i class="fa-solid fa-calendar-day"></i> مباريات اليوم</a>
+    <a class="nav-link" href="#analysis"><i class="fa-solid fa-chart-simple"></i> التحليلات</a>
+    <a class="nav-link" href="#contact"><i class="fa-solid fa-phone"></i> تواصل معنا</a>
+  </nav>
+
+  <!-- HERO (stadium background + neon mesh canvas) -->
+  <header class="hero" id="home" role="region" aria-label="Hero نيون">
+    <div class="stadium-bg" aria-hidden="true"></div>
+    <canvas class="mesh" id="meshCanvas" aria-hidden="true"></canvas>
+
+    <div class="hero-inner" id="heroInner">
+      <div class="korax-logo" id="korax">KORAX</div>
+      <div class="hero-sub">أحدث الأخبار والتحليلات الرياضية لحظة بلحظة — ملعب نيون ومؤثرات مستقبلية</div>
+      <div class="hero-cta">
+        <button class="btn primary" id="ctaWatch">⚡ مباريات اليوم</button>
+        <button class="btn" id="ctaChamp">🏆 البطولات</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container" role="main">
+    <!-- Ad placeholder (AdSense slot ready) -->
+    <div class="ad-slot" id="adTop">مكان إعلان (AdSense) — ألصق كود AdSense هنا.</div>
+
+    <!-- البطولات -->
+    <section id="champions" aria-labelledby="h-champ">
+      <h2 id="h-champ">🏆 البطولات</h2>
+      <div class="cards" id="champCards"></div>
+      <div style="text-align:center"><button class="view-all" onclick="location.hash='#champions'">👀 شاهد الكل</button></div>
+    </section>
+
+    <!-- مباريات اليوم -->
+    <section id="today" aria-labelledby="h-today">
+      <h2 id="h-today">🔥 مباريات اليوم</h2>
+      <div class="cards" id="todayCards"></div>
+      <div style="text-align:center"><button class="view-all" onclick="window.location.href='maches.html'">👀 شاهد الكل</button></div>
+    </section>
+
+    <!-- التحليلات -->
+    <section id="analysis" aria-labelledby="h-ana">
+      <h2 id="h-ana">📊 التحليلات</h2>
+      <div class="cards" id="analysisCards"></div>
+      <div style="text-align:center"><button class="view-all" onclick="location.hash='#analysis'">👀 شاهد الكل</button></div>
+    </section>
+
+    <div class="ad-slot" id="adBottom">مكان إعلان إضافي (اختياري)</div>
+
+    <footer id="contact">© Korax — منصة الرياضة العصريّة</footer>
+  </main>
+
+<script>
+/* ================================
+   Splash hide after 3s
+   ================================ */
+setTimeout(()=>{ const s = document.getElementById('splash'); s && (s.style.opacity=0, s.style.pointerEvents='none', setTimeout(()=>s.remove(),500)); }, 3000);
+
+/* ================================
+   Demo data (will be replaced by API)
+   ================================ */
+const CHAMPIONS = [
+  {id:'c1',title:'دوري أبطال أوروبا',desc:'أقوى البطولات الأوروبية.',img:'https://upload.wikimedia.org/wikipedia/commons/6/6b/UEFA_Champions_League_logo_2024.svg'},
+  {id:'c2',title:'الدوري الإنجليزي',desc:'المسابقة الأقوى في إنجلترا.',img:'https://upload.wikimedia.org/wikipedia/en/f/f2/Premier_League_Logo.svg'},
+  {id:'c3',title:'كأس الأمم الإفريقية',desc:'مواجهات مُحتدمة بين المنتخبات.',img:'https://via.placeholder.com/400x225.png?text=AFCON'},
+  {id:'c4',title:'الدوري الإسباني',desc:'تابع كل جديد من الليجا.',img:'https://upload.wikimedia.org/wikipedia/en/9/9e/Liga_Nacional_de_F%C3%BAtbol_Professional_logo.svg'}
+];
+const TODAY = [
+  {id:'m1',title:'ريال مدريد vs برشلونة',time:'22:00',desc:'الديربي الإسباني',img:'https://via.placeholder.com/400x225.png?text=El+Clasico'},
+  {id:'m2',title:'ليفربول vs مانشستر سيتي',time:'20:30',desc:'قمة إنجليزية',img:'https://via.placeholder.com/400x225.png?text=Anfield'},
+];
+const ANALYSES = [
+  {id:'a1',title:'تحليل أداء محمد صلاح',desc:'تقرير فني مفصل.',img:'https://via.placeholder.com/400x225.png?text=Analysis'},
+  {id:'a2',title:'خطة مانشستر سيتي الأخيرة',desc:'لماذا تعمل الخطة؟',img:'https://via.placeholder.com/400x225.png?text=Tactics'},
+];
+
+/* ================================
+   Build cards - معدلة بدون أيقونات العرض
+   ================================ */
+function escapeHtml(s){ if(!s) return ''; return String(s).replace(/[&<>"']/g,function(m){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]}); }
+function mkCard(it,type){
+  const d = document.createElement('div'); 
+  d.className='card';
+  d.setAttribute('onclick', `openItem('${type}','${it.id}')`);
+  
+  d.innerHTML = `
+    <img class="thumb" src="${it.img}" alt="${escapeHtml(it.title)}" loading="lazy">
+    <div class="meta">
+      <h3>${escapeHtml(it.title)}</h3>
+      <p>${escapeHtml(it.desc||'')}</p>
+      ${it.time?`<div class="date">${escapeHtml(it.time)}</div>`:''}
+    </div>
+    <div class="row-actions">
+      <button class="small-btn" onclick="event.stopPropagation();bookmark('${type}','${it.id}')">
+        <i class="fa-solid fa-bookmark"></i>
+      </button>
+    </div>
+  `;
+  return d;
+}
+
+function renderAll(){
+  const champ = document.getElementById('champCards'); champ.innerHTML=''; CHAMPIONS.forEach(i=> champ.appendChild(mkCard(i,'champ')));
+  const td = document.getElementById('todayCards'); td.innerHTML=''; TODAY.forEach(i=> td.appendChild(mkCard(i,'match')));
+  const an = document.getElementById('analysisCards'); an.innerHTML=''; ANALYSES.forEach(i=> an.appendChild(mkCard(i,'analysis')));
+}
+renderAll();
+
+function openItem(kind,id){
+  // placeholder: navigate to player or detail page
+  alert('فتح: ' + kind + ' — ' + id + '\nسيتم ربطها بصفحة player لاحقاً.');
+}
+function bookmark(kind,id){ 
+  event.stopPropagation();
+  alert('أضيف للمفضلة: ' + id); 
+}
+
+/* ================================
+   Search filter (works across all lists)
+   ================================ */
+const searchInput = document.getElementById('searchInput');
+const searchBtn = document.getElementById('searchBtn');
+function doSearch(){
+  const q = (searchInput.value||'').trim().toLowerCase();
+  // restore
+  if(!q){ renderAll(); const sec = document.getElementById('searchResultsSection'); sec && sec.remove(); return; }
+  const results = [].concat(CHAMPIONS,TODAY,ANALYSES).filter(it => (it.title||'').toLowerCase().includes(q) || (it.desc||'').toLowerCase().includes(q));
+  const main = document.querySelector('main.container');
+  let sec = document.getElementById('searchResultsSection');
+  if(!sec){
+    sec = document.createElement('section'); sec.id='searchResultsSection'; sec.className='section';
+    sec.innerHTML = `<h2>🔎 نتائج البحث</h2><div class="cards" id="searchCards"></div>`;
+    main.insertBefore(sec, main.firstChild);
+  }
+  const cont = sec.querySelector('#searchCards'); cont.innerHTML='';
+  if(results.length===0){ cont.innerHTML = `<div class="card"><div class="meta"><h3>لا توجد نتائج</h3><p>حاول كلمات بحث مختلفة.</p></div></div>`; }
+  else results.forEach(r => cont.appendChild(mkCard(r,'search')));
+  sec.scrollIntoView({behavior:'smooth',block:'center'});
+}
+searchBtn.addEventListener('click', doSearch);
+searchInput.addEventListener('keydown', (e)=>{ if(e.key==='Enter') doSearch(); });
+
+/* ================================
+   Drawer toggle & theme toggle
+   ================================ */
+const menuToggle = document.getElementById('menuToggle'), drawer = document.getElementById('drawer');
+menuToggle.addEventListener('click', ()=>{ const show = !drawer.classList.contains('show'); drawer.classList.toggle('show', show); menuToggle.setAttribute('aria-expanded', String(show)); drawer.setAttribute('aria-hidden', String(!show)); });
+document.addEventListener('click',(e)=>{ if(!drawer.classList.contains('show')) return; const inside = drawer.contains(e.target) || menuToggle.contains(e.target); if(!inside) drawer.classList.remove('show'); });
+
+const themeToggle = document.getElementById('themeToggle'), LS='korax_theme';
+function applyTheme(t){ if(t==='light') document.body.classList.add('light'); else document.body.classList.remove('light'); localStorage.setItem(LS,t); }
+themeToggle.addEventListener('click', ()=>{ const cur = localStorage.getItem(LS) === 'light' ? 'light' : 'dark'; applyTheme(cur==='light'?'dark':'light'); });
+applyTheme(localStorage.getItem(LS) === 'light' ? 'light' : 'dark');
+
+/* ================================
+   Neon Mesh Canvas (hybrid stadium + neon mesh)
+   - optimized for performance
+   ================================ */
+(function(){
+  const canvas = document.getElementById('meshCanvas');
+  const ctx = canvas.getContext('2d', {alpha:true});
+  let W=0,H=0,DPR=Math.max(1,window.devicePixelRatio||1), t=0;
+  const cfg = {cols:28,rows:10,spacing:34,speed:0.9,orbCount:2};
+
+  function resize(){ DPR=Math.max(1,window.devicePixelRatio||1); W = canvas.width = Math.floor(canvas.clientWidth*DPR); H = canvas.height = Math.floor(canvas.clientHeight*DPR); ctx.setTransform(1,0,0,1,0,0); ctx.scale(DPR,DPR); }
+  function fit(){ const r = canvas.getBoundingClientRect(); canvas.style.width = r.width+'px'; canvas.style.height = r.height+'px'; resize(); }
+  function lerp(a,b,t){return a+(b-a)*t;}
+  let mouse={x:0.5,y:0.5,tx:0.5,ty:0.5};
+
+  function draw(){
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    // background fade
+    ctx.clearRect(0,0,w,h);
+    // orbs
+    for(let i=0;i<cfg.orbCount;i++){
+      const ox = (0.2 + i*0.6) * w + Math.sin(t*0.0009 + i*2.3)*50;
+      const oy = (0.3 + i*0.2) * h + Math.cos(t*0.0012 + i*1.1)*30;
+      const r = Math.max(w,h)* (0.08 + i*0.06);
+      const g = ctx.createRadialGradient(ox,oy,r*0.05,ox,oy,r);
+      g.addColorStop(0, i%2 ? 'rgba(198,75,255,0.18)' : 'rgba(0,245,255,0.18)');
+      g.addColorStop(0.5,'rgba(0,0,0,0.02)');
+      g.addColorStop(1,'rgba(0,0,0,0)');
+      ctx.fillStyle = g; ctx.fillRect(ox-r,oy-r,r*2,r*2);
+    }
+
+    // mesh params
+    const cols = Math.max(8, Math.floor(cfg.cols * (w/1280)));
+    const rows = Math.max(6, Math.floor(cfg.rows * (h/600)));
+    const spacing = cfg.spacing * (w/1280);
+    const cx = w/2 + (mouse.tx - 0.5) * (w*0.12);
+    const cy = h*0.46 + (mouse.ty - 0.5) * (h*0.06);
+    const perspective = 700;
+
+    // lines
+    ctx.lineWidth = 1;
+    for(let r=0;r<rows;r++){
+      const depth = r/rows;
+      ctx.beginPath();
+      for(let c=0;c<cols;c++){
+        const gx = (c - cols/2) * spacing;
+        const gy = (r - rows/2) * spacing;
+        const wave = Math.sin((c*0.35 + t*0.002) + r*0.6) * 0.0025 * 400 * (1-depth);
+        const px = cx + (gx + wave) * (perspective/(perspective + r*60));
+        const py = cy + (gy + Math.sin(t*0.0007 + r*0.45)*(12*(1-depth))) * (perspective/(perspective + r*60));
+        if(c===0) ctx.moveTo(px,py); else ctx.lineTo(px,py);
+      }
+      ctx.strokeStyle = `rgba(180,120,255,${0.02 + (1-depth)*0.06})`;
+      ctx.stroke();
+    }
+    // neon accent near
+    ctx.beginPath();
+    const near = Math.floor(rows*0.18);
+    for(let c=0;c<cols;c++){
+      const gx = (c - cols/2) * spacing;
+      const gy = (near - rows/2) * spacing;
+      const wave = Math.sin((c*0.35 + t*0.002) + near*0.6) * 0.0025 * 400;
+      const px = cx + (gx + wave) * (perspective/(perspective + near*60));
+      const py = cy + (gy + Math.sin(t*0.0007 + near*0.45)*(12)) * (perspective/(perspective + near*60));
+      if(c===0) ctx.moveTo(px,py); else ctx.lineTo(px,py);
+    }
+    const g = ctx.createLinearGradient(0,0,w,h);
+    g.addColorStop(0,'rgba(0,245,255,0.95)'); g.addColorStop(0.5,'rgba(198,75,255,0.85)'); g.addColorStop(1,'rgba(255,61,175,0.75)');
+    ctx.strokeStyle = g; ctx.lineWidth = 1.6; ctx.stroke();
+
+    // subtle grid points
+    for(let r=0;r<rows;r++){
+      for(let c=0;c<cols;c++){
+        const gx = (c - cols/2) * spacing;
+        const gy = (r - rows/2) * spacing;
+        const px = cx + gx * (perspective/(perspective + r*60));
+        const py = cy + gy * (perspective/(perspective + r*60));
+        const size = 0.6 + (1 - r/rows) * 1.6;
+        ctx.fillStyle = `rgba(0,255,102,${0.02 + (1 - r/rows)*0.06})`;
+        ctx.fillRect(px - size/2, py - size/2, size, size);
+      }
+    }
+  }
+
+  function tick(now){
+    t += (now - (tick.last || now)); tick.last = now;
+    // smooth mouse
+    mouse.tx += (mouse.x - mouse.tx) * 0.08; mouse.ty += (mouse.y - mouse.ty) * 0.08;
+    draw();
+    requestAnimationFrame(tick);
+  }
+
+  function onMove(e){ const r=canvas.getBoundingClientRect(); const cx = (e.clientX || (e.touches && e.touches[0].clientX)) - r.left; const cy = (e.clientY || (e.touches && e.touches[0].clientY)) - r.top; mouse.x = cx / r.width; mouse.y = cy / r.height; }
+
+  function start(){
+    fit(); window.addEventListener('resize', fit); window.addEventListener('mousemove', onMove); window.addEventListener('touchmove', onMove, {passive:true});
+    requestAnimationFrame(tick);
+  }
+  if(document.readyState === 'complete' || document.readyState === 'interactive') setTimeout(start,80); else window.addEventListener('DOMContentLoaded', ()=> setTimeout(start,80));
+})();
+
+/* ================================
+   CTA Buttons anchors
+   ================================ */
+document.getElementById('ctaChamp').addEventListener('click', ()=> location.hash='#champions');
+document.getElementById('ctaWatch').addEventListener('click', ()=> location.hash='#today');
+
+/* ================================
+   Where to plug API:
+   - Replace demo arrays (CHAMPIONS, TODAY, ANALYSES) by fetched data
+   Example:
+     fetch('https://your-api.example.com/champions')
+       .then(r => r.json())
+       .then(data => { CHAMPIONS = data; renderAll(); })
+   - For player links: replace openItem() to navigate to player.html?v=... or open modal
+   ================================ */
+
+/* ================================
+   AdSense:
+   - Place your AdSense script in <head> as Google requires, then replace .ad-slot innerHTML with
+     <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-XXXX" data-ad-slot="YYYY" data-ad-format="auto"></ins>
+     (and call (adsbygoogle = window.adsbygoogle || []).push({}));
+   ================================ */
+
+</script>
+
+<!-- FontAwesome (deferred) -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js" defer></script>
+</body>
+</html>
